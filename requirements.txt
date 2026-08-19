@@ -1,0 +1,12 @@
+# Free-tier only. No paid APIs.
+requests>=2.34.2
+beautifulsoup4>=4.15.0
+lxml>=6.1.1
+python-dotenv>=1.2.3
+numpy>=2.5.2
+
+# Local CPU embeddings (BAAI/bge-small-en-v1.5, 384-dim). Pulls in PyTorch.
+sentence-transformers>=6.0.0
+
+# Groq free tier: 30 req/min, 1000 req/day.
+groq>=1.6.0

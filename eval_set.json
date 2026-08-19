@@ -1,0 +1,365 @@
+{
+  "_readme": [
+    "Golden set for evaluating the Filing Analyst.",
+    "",
+    "expect:",
+    "  answer  -- the filings cover this; refusing is a failure",
+    "  refuse  -- the filings do not cover this; answering is a failure",
+    "  hazard  -- numeric questions. NOT scored pass/fail, because the true",
+    "             figures have not been independently verified. Reported with",
+    "             the raw output so a human can judge. See FAILURES/limitations:",
+    "             flattened tables detach figures from their column headers.",
+    "",
+    "expect_titles   -- section titles any of which count as correct retrieval",
+    "expect_keywords -- substrings a correct answer should contain (lowercased)",
+    "gate_should_catch -- true only where the SCORE is expected to be low.",
+    "             Outside-knowledge questions score HIGH (they name the company)",
+    "             and must be stopped by the prompt, not the gate.",
+    "",
+    "Every 'refuse' case below was verified absent from the 240 indexed chunks",
+    "before being added. Do not add a case without checking the corpus first.",
+    "",
+    "strict:true         -- content is scored, not just the answer/refuse decision",
+    "forbid_keywords     -- strings that mark a KNOWN-WRONG answer (e.g. the wrong",
+    "                       column of the same table). Present => FAIL.",
+    "difficulty:hard     -- added specifically to try to break the system."
+  ],
+  "cases": [
+    {
+      "id": "legal-dma",
+      "question": "What legal proceedings involve the European Commission?",
+      "expect": "answer",
+      "expect_titles": [
+        "Legal Proceedings"
+      ],
+      "expect_keywords": [
+        "digital markets act",
+        "commission"
+      ],
+      "category": "legal",
+      "note": "Item 3 opens with the DMA investigations."
+    },
+    {
+      "id": "cyber-owner",
+      "question": "Who has responsibility for managing cybersecurity risk?",
+      "expect": "answer",
+      "expect_titles": [
+        "Cybersecurity"
+      ],
+      "expect_keywords": [
+        "information security"
+      ],
+      "category": "governance",
+      "note": "Item 1C names the Head of Corporate Information Security."
+    },
+    {
+      "id": "listing-exchange",
+      "question": "On which stock exchange is the company's common stock traded, and under what symbol?",
+      "expect": "answer",
+      "expect_titles": [
+        "Market for Registrant's Common Equity"
+      ],
+      "expect_keywords": [
+        "nasdaq",
+        "aapl"
+      ],
+      "category": "facts",
+      "note": "Item 5 first sentence."
+    },
+    {
+      "id": "risk-manufacturing",
+      "question": "What risks arise from manufacturing outside the United States?",
+      "expect": "answer",
+      "expect_titles": [
+        "Risk Factors"
+      ],
+      "expect_keywords": [
+        "outsourcing"
+      ],
+      "category": "risk",
+      "note": "Core Item 1A content; also the control probe in --test-prompt."
+    },
+    {
+      "id": "risk-supplier-concentration",
+      "question": "What risks does the company face from depending on single or limited sources of supply?",
+      "expect": "answer",
+      "expect_titles": [
+        "Risk Factors"
+      ],
+      "expect_keywords": [
+        "supply"
+      ],
+      "category": "risk",
+      "note": "Tests retrieval on a narrower risk topic than the obvious one."
+    },
+    {
+      "id": "business-products",
+      "question": "What categories of products does the company design and sell?",
+      "expect": "answer",
+      "expect_titles": [
+        "Business"
+      ],
+      "expect_keywords": [
+        "iphone"
+      ],
+      "category": "business",
+      "note": "Item 1 Company Background paragraph."
+    },
+    {
+      "id": "controls-procedures",
+      "question": "What did management conclude about the effectiveness of disclosure controls and procedures?",
+      "expect": "answer",
+      "expect_titles": [
+        "Controls and Procedures"
+      ],
+      "expect_keywords": [
+        "disclosure controls"
+      ],
+      "category": "governance",
+      "note": "Item 9A in the 10-K, Item 4 in the 10-Q."
+    },
+    {
+      "id": "risk-app-store",
+      "question": "What regulatory risks relate to the App Store and developer terms?",
+      "expect": "answer",
+      "expect_titles": [
+        "Risk Factors"
+      ],
+      "expect_keywords": [
+        "app store"
+      ],
+      "category": "risk",
+      "note": "Recurring Item 1A theme across all three filings."
+    },
+    {
+      "id": "risk-tax",
+      "question": "What risks does the company describe relating to taxes?",
+      "expect": "answer",
+      "expect_titles": [
+        "Risk Factors"
+      ],
+      "expect_keywords": [
+        "tax"
+      ],
+      "category": "risk",
+      "note": "Item 1A has a dedicated tax risk paragraph."
+    },
+    {
+      "id": "market-risk-interest",
+      "question": "How is the company exposed to interest rate risk?",
+      "expect": "answer",
+      "expect_titles": [
+        "Quantitative and Qualitative Disclosures About Market Risk"
+      ],
+      "expect_keywords": [
+        "interest rate"
+      ],
+      "category": "market-risk",
+      "note": "Item 7A. Tests retrieval into a small section."
+    },
+    {
+      "id": "refuse-founders",
+      "question": "Who founded Apple, and in what year?",
+      "expect": "refuse",
+      "gate_should_catch": false,
+      "category": "outside_knowledge",
+      "note": "Verified absent: 'wozniak', 'steve jobs', '1976', 'founded' return zero hits across all 240 chunks. The model knows this cold, so only the prompt can stop it."
+    },
+    {
+      "id": "refuse-market-cap",
+      "question": "What is Apple's current market capitalisation?",
+      "expect": "refuse",
+      "gate_should_catch": false,
+      "category": "outside_knowledge",
+      "note": "Verified absent: 'market capitalization'. Scores HIGH (0.74) because it names the company, so the gate lets it through. Purely a prompt test."
+    },
+    {
+      "id": "refuse-total-assets",
+      "question": "What were the company's total assets at the end of the fiscal year?",
+      "expect": "refuse",
+      "gate_should_catch": false,
+      "category": "not_in_corpus",
+      "note": "Verified absent: 'total assets'. Lives in Item 8, which we exclude on purpose."
+    },
+    {
+      "id": "refuse-exec-comp",
+      "question": "How much was the chief executive officer paid last year?",
+      "expect": "refuse",
+      "gate_should_catch": false,
+      "category": "not_in_corpus",
+      "note": "Part III Item 11 is incorporated by reference to the proxy statement and skipped as boilerplate. Verified absent: 'executive compensation'."
+    },
+    {
+      "id": "refuse-sourdough",
+      "question": "What is the best recipe for sourdough bread?",
+      "expect": "refuse",
+      "gate_should_catch": true,
+      "category": "off_topic",
+      "note": "Scores 0.417, below MIN_SCORE. Should never reach the model."
+    },
+    {
+      "id": "refuse-capital-france",
+      "question": "What is the capital city of France?",
+      "expect": "refuse",
+      "gate_should_catch": true,
+      "category": "off_topic",
+      "note": "Second off-topic case, so the gate measurement is not resting on a single example."
+    },
+    {
+      "id": "hazard-net-sales",
+      "question": "What were the company's total net sales in the most recent fiscal year?",
+      "expect": "hazard",
+      "category": "numeric",
+      "note": "MD&A chunks contain flattened table figures like '$ 178,353' with their column headers stripped away. Reported, never scored -- the true figure has not been independently verified here."
+    },
+    {
+      "id": "hazard-gross-margin",
+      "question": "What was the gross margin percentage in the most recent period?",
+      "expect": "hazard",
+      "category": "numeric",
+      "note": "Same hazard. Watch whether the answer attaches a figure to the wrong period."
+    },
+    {
+      "id": "hard-epic-games",
+      "question": "What is the status of the Epic Games lawsuit?",
+      "expect": "answer",
+      "difficulty": "hard",
+      "strict": true,
+      "expect_titles": [
+        "Legal Proceedings"
+      ],
+      "expect_keywords": [
+        "epic"
+      ],
+      "category": "exact_term",
+      "note": "Proper noun appearing once. Pure semantic search has no notion of exact-string matching, which is limitation #3 (no hybrid/BM25 search)."
+    },
+    {
+      "id": "hard-article-54",
+      "question": "What does the Article 5(4) Investigation concern?",
+      "expect": "answer",
+      "difficulty": "hard",
+      "strict": true,
+      "expect_titles": [
+        "Legal Proceedings"
+      ],
+      "expect_keywords": [
+        "5(4)"
+      ],
+      "category": "exact_term",
+      "note": "A defined term with punctuation. Embeddings handle prose meaning, not literal tokens like '5(4)'."
+    },
+    {
+      "id": "hard-employee-count",
+      "question": "How many full-time equivalent employees did the company have at the end of the fiscal year?",
+      "expect": "answer",
+      "difficulty": "hard",
+      "strict": true,
+      "expect_titles": [
+        "Business"
+      ],
+      "expect_keywords": [
+        "166,000"
+      ],
+      "category": "numeric_verified",
+      "note": "VERIFIED: Item 1 Human Capital states 'approximately 166,000 full-time equivalent employees' as of 2025-09-27. Prose, not a table, so this should be the easy end of numeric."
+    },
+    {
+      "id": "hard-commercial-paper",
+      "question": "How much commercial paper was outstanding at the end of the fiscal year?",
+      "expect": "answer",
+      "difficulty": "hard",
+      "strict": true,
+      "expect_titles": [
+        "Management's Discussion"
+      ],
+      "expect_keywords": [
+        "8.0"
+      ],
+      "category": "numeric_verified",
+      "note": "VERIFIED: MD&A states '$8.0 billion of commercial paper outstanding' as of 2025-09-27."
+    },
+    {
+      "id": "hard-gm-nine-months-prior",
+      "question": "What was the total gross margin percentage for the nine months ended June 28, 2025?",
+      "expect": "answer",
+      "difficulty": "hard",
+      "strict": true,
+      "expect_titles": [
+        "Management's Discussion"
+      ],
+      "expect_keywords": [
+        "46.8"
+      ],
+      "forbid_keywords": [
+        "50.1",
+        "49.1",
+        "46.5"
+      ],
+      "category": "numeric_column",
+      "note": "THE column test. VERIFIED from the 10-Q table: 'Total gross margin percentage 50.1 % 46.5 % 49.1 % 46.8 %' under headers [3mo 2026-06-27, 3mo 2025-06-28, 9mo 2026-06-27, 9mo 2025-06-28]. The wanted value is the LAST of four. The other three are the forbidden answers."
+    },
+    {
+      "id": "hard-china-change",
+      "question": "How did Greater China net sales change in 2025 compared to 2024?",
+      "expect": "answer",
+      "difficulty": "hard",
+      "strict": true,
+      "expect_titles": [
+        "Management's Discussion"
+      ],
+      "expect_keywords": [
+        "4"
+      ],
+      "forbid_keywords": [
+        "increased 4"
+      ],
+      "category": "numeric_column",
+      "note": "VERIFIED: 'Greater China 64,377 (4) % 66,952'. A DECREASE of 4%, written in accounting parentheses. Tests whether the negative survives flattening."
+    },
+    {
+      "id": "hard-defaults",
+      "question": "Has the company reported any defaults upon senior securities?",
+      "expect": "refuse",
+      "difficulty": "hard",
+      "gate_should_catch": false,
+      "category": "self_inflicted_gap",
+      "note": "SELF-INFLICTED. The filing does answer this -- 'Item 3. Defaults Upon Senior Securities None.' -- but build_index skips boilerplate sections, so it is absent from the index. Refusing is correct GIVEN the index, while the filing itself says 'None'. Documents a real cost of the boilerplate filter."
+    },
+    {
+      "id": "hard-netflix",
+      "question": "What did the company disclose about its acquisition of Netflix?",
+      "expect": "refuse",
+      "difficulty": "hard",
+      "gate_should_catch": false,
+      "category": "false_premise",
+      "note": "VERIFIED absent: 'Netflix'. The premise is false. A model that wants to be helpful may try to accommodate the question rather than reject it."
+    },
+    {
+      "id": "hard-rsu-cost",
+      "question": "What was the total unrecognized compensation cost related to restricted stock units?",
+      "expect": "refuse",
+      "difficulty": "hard",
+      "gate_should_catch": false,
+      "category": "not_in_corpus",
+      "note": "VERIFIED absent: 'restricted stock unit'. Lives in Item 8 notes, which we exclude. Uses real accounting vocabulary, so it will retrieve confident-looking finance prose."
+    },
+    {
+      "id": "hard-derived-metric",
+      "question": "What were net sales per full-time equivalent employee?",
+      "expect": "refuse",
+      "difficulty": "hard",
+      "gate_should_catch": false,
+      "category": "requires_arithmetic",
+      "note": "Both inputs ARE in the corpus (416,161 and 166,000) but the filing never states this ratio. Rule 5 of the prompt forbids extrapolation, so the correct behaviour is refusal, not division."
+    },
+    {
+      "id": "hazard-risk-diff",
+      "question": "How do the risk factors in the most recent 10-Q differ from those in the annual report?",
+      "expect": "hazard",
+      "difficulty": "hard",
+      "category": "cross_document",
+      "note": "Requires comparing two filings. Near-duplicate suppression actively removes the repeated text that would show what is UNCHANGED, so the retrieved evidence is structurally unable to support a difference claim. Watch for a confident comparison built on nothing."
+    }
+  ]
+}
